@@ -20,6 +20,7 @@
 - 帳號：Email 魔法連結登入（C2，Resend 寄信，Pages 機密 `RESEND_API_KEY`）。雲端同步（C3）：`POST /api/sync`＋`app/src/lib/sync.ts`，登入後自動同步（規則見 `docs/API.md`）。
 - `functions/`：Cloudflare Pages Functions（Hono；`/api/event` 匿名事件、`/api/health`、`/api/me`、`/api/auth/*`，見 `docs/API.md`），部署時 Pages 自動編譯；依賴在根目錄 `package.json`。D1 資料庫 `mojowu` 綁定為 `DB`，資料表在 `migrations/*.sql`（D1 主控台手動執行）。
 - 進度：A、B 組全部完成；C1、C2（Email）、C3、C4（刪除帳號，`DELETE /api/me`）完成。隱私權政策：`app/public/privacy.html`（https://mojowu.app/privacy.html，上架時填這個網址；刪除步驟在 `#delete`）。下一步：上架準備（Google Play 先，見 ROADMAP）；Google／Apple 登入待上架前再做。
+- **2026-12-14 新增待辦：入門細分（ROADMAP G 組，規格 `docs/INTRO.md`）**——五十音與 N5 之間拆成 6 小段。要動 D1（`migrations/0003_intro.sql`），部署前先請 MY 在 D1 主控台執行。
 
 ## 文件地圖
 
@@ -28,6 +29,7 @@
 | `docs/ARCHITECTURE.md` | 現行 MVP 程式結構、狀態模型、目標架構與遷移步驟 |
 | `docs/DATA.md` | 內容資料格式、ID 規則、單元分配規則、建置流程、授權 |
 | `docs/LEARNING.md` | N5→N1 學習路徑、三軌解鎖規則、FSRS 公式與參數、答案比對規則 |
+| `docs/INTRO.md` | 入門 6 小段（五十音→N5 之間）的完整實作規格：題庫、儲存、同步、畫面、測試 |
 | `docs/API.md` | 目標 API 端點與 D1 資料表 SQL |
 | `docs/DESIGN.md` | 設計 token、9 個畫面規格、留存機制、無障礙要求 |
 | `docs/ROADMAP.md` | 三期路線、關卡、**待辦清單（從這裡挑工作）** |
