@@ -2,16 +2,18 @@
 // 與 MVP 相同採「改完狀態 → bump() 重繪」模式；元件以 useUi() 訂閱。
 import { useSyncExternalStore } from 'react';
 import type { Item, QuizItem } from '../content/types';
+import type { IntroQ } from '../content/intro';
 
-export type View = 'home' | 'path' | 'review' | 'jlpt' | 'me' | 'kana' | 'about';
-export const VIEWS: View[] = ['home', 'path', 'review', 'jlpt', 'me', 'kana', 'about'];
+export type View = 'home' | 'path' | 'review' | 'jlpt' | 'me' | 'kana' | 'about' | 'intro';
+export const VIEWS: View[] = ['home', 'path', 'review', 'jlpt', 'me', 'kana', 'about', 'intro'];
 
 export interface TestQ { sec: 0 | 1; it: Item; q: string; prompt: string; right: string; opts: string[] }
 export type Session =
   | { kind: 'lesson'; learn: Item[]; li: number; queue: QuizItem[]; first: Record<string, boolean>; done: number; total: number }
   | { kind: 'review'; queue: QuizItem[]; first: Record<string, boolean>; done: number; total: number }
   | { kind: 'kana'; queue: QuizItem[]; first: Record<string, boolean>; done: number; total: number; score: number }
-  | { kind: 'test'; queue: TestQ[]; i: number; res: { q: TestQ; ok: boolean }[]; total: number };
+  | { kind: 'test'; queue: TestQ[]; i: number; res: { q: TestQ; ok: boolean }[]; total: number }
+  | { kind: 'intro'; stage: number; queue: IntroQ[]; i: number; score: number; total: number; pass: number; wrongs: { q: string; a: string }[] };
 export interface Answered { ok: boolean; typed: string; pick?: number }
 export interface TestResult { sec: { name: string; n: number; got: number }[]; wrongs: { q: string; a: string }[] }
 export type Modal = { kind: 'toast'; text: string } | { kind: 'confirm'; text: string; onOk: () => void } | { kind: 'restore' } | { kind: 'deleteAccount' };
@@ -25,6 +27,7 @@ export const ui = {
   modal: null as Modal | null,
   msg: '',               // 「我的」頁備份訊息
   step: 0,               // 每換一題 +1，用來重置輸入框
+  stage: 1,              // 入門頁目前看哪一段（#intro/1～6）
 };
 
 let ver = 0;

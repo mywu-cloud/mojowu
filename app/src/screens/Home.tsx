@@ -1,16 +1,17 @@
 import { C } from '../content/load';
 import { DAY } from '../lib/fsrs';
 import { today } from '../lib/date';
-import { S, shownStreak } from '../store/state';
-import { count, currentUnit, dueList, nextNew, unitHeavy } from '../store/progress';
+import { shownStreak } from '../store/state';
+import { count, currentUnit, dueList, nextNew, unitHeavy, introNextStage } from '../store/progress';
+import { stageName } from '../components/IntroList';
 import { Ring, SayButton } from '../components/common';
-import { go, startLesson, startReview } from '../session/actions';
+import { go, goIntro, startLesson, startReview } from '../session/actions';
 import { BRAND } from '../brand';
 import { label } from '../content/levels';
 
 export function Home() {
   const { K, V, G } = C;
-  const due = dueList().length, u = currentUnit(), nw = nextNew(u).length;
+  const due = dueList().length, u = currentUnit(), nw = nextNew(u).length, nextIntro = introNextStage();
   const mins = Math.max(1, Math.round(due * 0.25 + nw * 1.2));
   const pk = count(K), pv = count(V), pg = count(G);
   const wd = new Date().toLocaleDateString('zh-TW', { month: 'long', day: 'numeric', weekday: 'long' });
@@ -24,7 +25,7 @@ export function Home() {
       <div className="stats"><div className="stat"><b>{due}</b><span>張到期複習</span></div><div className="stat"><b>{nw}</b><span>項新內容</span></div><div className="stat"><b>{mins}</b><span>分鐘左右</span></div></div>
       <button className="light" data-act={due ? 'review' : 'lesson'} onClick={() => (due ? startReview() : startLesson())}>{due ? '先複習到期的卡' : nw ? '開始新課' : '本單元已學完'}</button>
       {due > 0 && nw > 0 && <button className="light" style={{ background: 'rgba(255,255,255,.16)', color: '#fff' }} data-act="lesson" onClick={() => startLesson()}>直接上新課</button>}</section>
-    {S.kana < 1 && <button className="ghost" data-go="kana" onClick={() => go('kana')}>還不熟五十音？先做假名練習</button>}
+    {C.level === 'n5' && nextIntro > 0 && <button className="ghost" data-act="intro" onClick={() => goIntro(nextIntro)}>入門：下一步〈{stageName(nextIntro)}〉</button>}
     <section className="card"><div className="row between" style={{ marginBottom: 10 }}><h2>{label(C.level)} 三軌進度</h2><button className="x" style={{ width: 'auto', padding: '0 10px', color: 'var(--blue)', fontSize: 14 }} data-go="path" onClick={() => go('path')}>切換級數</button></div><div className="rings">
       <div><Ring pct={Math.round(pk / K.length * 100)} color="var(--red)" label="漢字" /><b>文字・漢字</b><small>{pk} / {K.length}</small></div>
       <div><Ring pct={Math.round(pv / V.length * 100)} color="var(--blue)" label="語彙" /><b>語彙</b><small>{pv} / {V.length}</small></div>

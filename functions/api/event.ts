@@ -6,7 +6,7 @@
 interface D1Like { prepare(sql: string): { bind(...v: unknown[]): { run(): Promise<unknown> } } }
 interface Env { DB?: D1Like }
 
-export const EVENTS = ['app_open', 'lesson_done', 'review_done', 'test_done', 'kana_done'] as const;
+export const EVENTS = ['app_open', 'lesson_done', 'review_done', 'test_done', 'kana_done', 'intro_done'] as const;
 const ANON = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const VER = /^[0-9A-Za-z.\-]{1,20}$/;

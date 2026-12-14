@@ -1,6 +1,7 @@
 // 學習回合（新課／複習／假名／測驗）的動作。行為與 MVP 的 startX / grade / advance 相同。
 import { C } from '../content/load';
 import type { KanaQ, QuizItem, Item } from '../content/types';
+import { STAGES, bit, introRight, saveBest } from '../content/intro';
 import { schedule } from '../lib/fsrs';
 import { NOW } from '../lib/date';
 import { KANA_ROWS, hiraToKata, isRight, isNear, isKanaRight } from '../lib/romaji';
@@ -44,7 +45,7 @@ export function startTest() {
 export function nextLearn() { const s = ui.session; if (s?.kind === 'lesson') { s.li++; bump(); } }
 
 function grade(ok: boolean, typed: string, pick?: number) {
-  const s = ui.session; if (!s || s.kind === 'test') return;
+  const s = ui.session; if (!s || s.kind === 'test' || s.kind === 'intro') return;
   const it = s.queue[0];
   ui.answered = { ok, typed, pick };
   if (s.kind === 'kana') { if (ok) s.score++; bump(); return; }
@@ -59,7 +60,7 @@ function grade(ok: boolean, typed: string, pick?: number) {
 
 /** 打字題「確認答案」。長音／促音只差一點時先提示一次、不計分。 */
 export function check(value: string) {
-  const s = ui.session; if (!s || s.kind === 'test' || !value.trim()) return;
+  const s = ui.session; if (!s || s.kind === 'test' || s.kind === 'intro' || !value.trim()) return;
   const it = s.queue[0];
   if (it.type === 'kana') { grade(isKanaRight(it.r, value), value); return; }
   const ok = isRight(it, value);
@@ -68,12 +69,12 @@ export function check(value: string) {
 }
 /** 文法選擇題 */
 export function pickGrammar(i: number) {
-  const s = ui.session; if (!s || s.kind === 'test') return;
+  const s = ui.session; if (!s || s.kind === 'test' || s.kind === 'intro') return;
   const it = s.queue[0]; if (it.type !== 'g') return;
   grade(it._opts![i] === it.jp, '', i);
 }
 export function advance() {
-  const s = ui.session; if (!s || s.kind === 'test' || !ui.answered) return;
+  const s = ui.session; if (!s || s.kind === 'test' || s.kind === 'intro' || !ui.answered) return;
   const it = s.queue.shift() as QuizItem;
   if (s.kind !== 'kana' && !ui.answered.ok) s.queue.push(it); else s.done++;   // 答錯推回尾端，同回合答對才結束
   ui.answered = null; ui.nudge = null; ui.step++;
@@ -108,5 +109,41 @@ export function testNext() {
   }
   bump();
 }
+/** 入門第 n 段的過關測驗（可以直接考，不必先看學習內容＝逐段跳過） */
+export function startIntro(n: number) {
+  const st = STAGES[n - 1]; if (!st) return;
+  ui.session = { kind: 'intro', stage: n, queue: st.make(), i: 0, score: 0, total: st.total, pass: st.pass, wrongs: [] };
+  ui.answered = null; ui.step++; bump();
+}
+function introGrade(ok: boolean, typed: string, pick?: number) {
+  const s = ui.session; if (s?.kind !== 'intro' || ui.answered) return;
+  const q = s.queue[s.i];
+  if (ok) s.score++; else s.wrongs.push({ q: q.q || (q.t === 'pick' ? q.listen || '' : ''), a: q.t === 'pick' ? q.right : q.ans });
+  ui.answered = { ok, typed, pick }; bump();
+}
+export function introCheck(value: string) {
+  const s = ui.session; if (s?.kind !== 'intro' || !value.trim()) return;
+  const q = s.queue[s.i]; if (q.t !== 'type') return;
+  introGrade(introRight(q, value), value);
+}
+export function introPick(i: number) {
+  const s = ui.session; if (s?.kind !== 'intro') return;
+  const q = s.queue[s.i]; if (q.t !== 'pick') return;
+  introGrade(q.opts[i] === q.right, '', i);
+}
+/** 下一題；最後一題後結算：達標就記下這段過關（S.intro 位元，只增不減）、記最佳分數 */
+export function introNext() {
+  const s = ui.session; if (s?.kind !== 'intro' || !ui.answered) return;
+  ui.answered = null; ui.step++; s.i++;
+  if (s.i >= s.total) {
+    if (s.score >= s.pass) S.intro |= bit(s.stage);
+    if ((S.intro & (bit(1) | bit(2))) === (bit(1) | bit(2))) S.kana = 1;   // 平假名＋片假名都過＝假名練習過關（相容舊欄位）
+    saveBest(s.stage, s.score);
+    touchDay(1); track('intro_done', s.stage * 100 + s.score); scheduleSync();
+  }
+  bump();
+}
+export function goIntro(n: number) { ui.stage = n; ui.view = 'intro'; ui.session = null; bump(); try { if (location.hash !== `#intro/${n}`) location.hash = `#intro/${n}`; } catch { /* 測試環境沒有 location */ } }
+
 export function quit() { ui.session = null; ui.answered = null; ui.nudge = null; bump(); }
 export function go(v: typeof ui.view) { ui.view = v; bump(); }

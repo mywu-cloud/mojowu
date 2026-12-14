@@ -57,14 +57,16 @@
 - [ ] E4 學習日曆、休息券、提醒時間設定
 - [ ] E5 印章收集與明信片
 
-### G. 入門細分（規格：`docs/INTRO.md`，2026-12-14 MY 同意）
+### G. 入門細分（規格：`docs/INTRO.md`，2026-12-14 MY 同意；**2026-12-14 完成，v0.10.0**，差異見 INTRO.md §8）
 
-- [ ] G1 `app/src/content/intro.ts`：6 小段定義、i4/i5/i6 固定題庫、`buildIntroQuestions()`＋`app/test/intro.test.ts`
-- [ ] G2 State 新增 `intro`（位元遮罩）、session `kind: 'intro'` 三種題型（romaji／listen／choice）與結果頁；i1+i2 過關設 `S.kana = 1`
-- [ ] G3 畫面：路徑頁 N5「入門」6 格、`#kana` 改為入門頁（保留五十音表與綜合練習）、首頁「入門：下一步」
-- [ ] G4 同步：`SyncMeta.intro`（選填、OR 合併）、伺服器驗證與寫入、`migrations/0003_intro.sql`——**MY 先在 D1 主控台執行 0003，再 push**
-- [ ] G5 統計事件 `intro_done`（用戶端＋`functions/api/event.ts`＋`docs/ANALYTICS.md`）
-- [ ] G6 e2e 加入門流程；版本 0.10.0、`app/public/sw.js` VERSION；更新 CLAUDE.md 狀態與 DECISIONS
+- [x] G1 `app/src/content/intro.ts`：6 小段定義、i4/i5/i6 固定題庫、`buildIntroQuestions()`＋`app/test/intro.test.ts`
+- [x] G2 State 新增 `intro`（位元遮罩）、session `kind: 'intro'` 三種題型（romaji／listen／choice）與結果頁；i1+i2 過關設 `S.kana = 1`
+- [x] G3 畫面：路徑頁 N5「入門」6 格、`#kana` 改為入門頁（保留五十音表與綜合練習）、首頁「入門：下一步」
+- [x] G4 同步：`SyncMeta.intro`（選填、OR 合併）、伺服器驗證與寫入、`migrations/0003_intro.sql`——伺服器容許欄位不存在，0003 可在 push 後再執行（執行前過關紀錄不跨裝置）
+- [x] G5 統計事件 `intro_done`（用戶端＋`functions/api/event.ts`＋`docs/ANALYTICS.md`）
+- [x] G6 e2e 加入門流程；版本 0.10.0、`app/public/sw.js` VERSION；更新 CLAUDE.md 狀態與 DECISIONS
+- [ ] G7 MY 在 D1 主控台執行 `migrations/0003_intro.sql`
+- [ ] G8 入門內容（例字、生存用語、釋義）請日語教師校對（併 D1）；i4 改預錄音檔並加高低重音題（併 D2）
 
 ### F. 上架
 

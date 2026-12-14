@@ -3,6 +3,7 @@ import { C } from '../content/load';
 import type { Item } from '../content/types';
 import { S } from './state';
 import { NOW } from '../lib/date';
+import { bit } from '../content/intro';
 
 export const learned = (id: string) => !!S.cards[id];
 export const kanjiReady = (id: string) => !!(S.cards[id] && S.cards[id].ok);
@@ -24,3 +25,10 @@ export function nextNew(n: number, max = 5): Item[] {
 }
 export const dueList = (): Item[] => Object.entries(S.cards).filter(([, c]) => c.due! <= NOW()).map(([id]) => C.ITEMS[id]).filter(Boolean);
 export const count = (arr: Item[]) => arr.filter(it => learned(it.id)).length;
+
+/** 入門第 n 段是否過關 */
+export const introPassed = (n: number) => !!(S.intro & bit(n));
+/** 畫面顯示用：舊的假名練習過關（S.kana＝1）的人，i1、i2 顯示為完成，但不寫入位元（docs/INTRO.md §3） */
+export const introDone = (n: number) => introPassed(n) || (n <= 2 && S.kana >= 1);
+/** 建議下一步：第一個還沒完成的小段；全部完成回傳 0 */
+export const introNextStage = () => [1, 2, 3, 4, 5, 6].find(n => !introDone(n)) || 0;

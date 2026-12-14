@@ -12,7 +12,7 @@ Web Analytics 不支援自訂事件，所以學習事件自己記。
 ## 記錄內容（隱私）
 
 - `anon`：隨機 UUID（localStorage `mojowu-anon`），**與任何個人資料無關**；清除瀏覽器資料就換新的。
-- `event`：`app_open`（每個當地日期一次）、`lesson_done`、`review_done`、`test_done`、`kana_done`
+- `event`：`app_open`（每個當地日期一次）、`lesson_done`、`review_done`、`test_done`、`kana_done`、`intro_done`（n＝段數×100＋答對數，例：608＝N5 預備答對 8 題）
 - `day`：使用者當地日期；`ts`：伺服器收到的 UTC 毫秒；`ver`：App 版本
 - `n`：數量（lesson/review＝本回合項目數；test＝答對題數；kana＝答對數）
 - **不記 IP、User-Agent、作答內容。** 「我的」頁可關閉；本機開發與 e2e 不送。關於頁有說明。

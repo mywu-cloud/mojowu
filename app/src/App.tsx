@@ -9,14 +9,17 @@ import { Jlpt } from './screens/Jlpt';
 import { Me } from './screens/Me';
 import { Kana } from './screens/Kana';
 import { About } from './screens/About';
+import { Intro } from './screens/Intro';
 import { SessionView } from './session/Session';
 import { advance } from './session/actions';
 
-const SCREENS: Record<View, () => JSX.Element> = { home: Home, path: Path, review: Review, jlpt: Jlpt, me: Me, kana: Kana, about: About };
+const SCREENS: Record<View, () => JSX.Element> = { home: Home, path: Path, review: Review, jlpt: Jlpt, me: Me, kana: Kana, about: About, intro: Intro };
 
-/** hash 路由：#home #path #review #jlpt #me #kana #about。學習回合不進 hash。 */
+/** hash 路由：#home #path #review #jlpt #me #kana #about #intro/1～6。學習回合不進 hash。 */
 function route() {
-  const h = location.hash.slice(1) as View;
+  const raw = location.hash.slice(1), m = /^intro\/([1-6])$/.exec(raw);
+  if (m) ui.stage = +m[1];
+  const h = (m ? 'intro' : raw) as View;
   if (VIEWS.includes(h)) { ui.view = h; ui.session = null; ui.answered = null; ui.nudge = null; }
   bump();
 }
@@ -28,7 +31,7 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = ui.session;
-      if (e.key !== 'Enter' || !ui.answered || !s || s.kind === 'test') return;
+      if (e.key !== 'Enter' || !ui.answered || !s || s.kind === 'test' || s.kind === 'intro') return;
       const it = s.queue[0]; if (!it || it.type === 'g') return;
       const n = document.querySelector<HTMLButtonElement>('[data-act=next]');
       if (n && document.activeElement !== n && document.activeElement?.id !== 'ans') { e.preventDefault(); advance(); }

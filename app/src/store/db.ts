@@ -1,7 +1,7 @@
 // IndexedDB 儲存層（ROADMAP B3）。
 // DB「mojowu」v1：
 //   cards  — key=項目 ID（k001 / v0001 / g01），value=FSRS 卡片 {s,d,due,reps,lapses,last,ok}
-//   meta   — key=欄位名，value=值：target、streak、lastDay、log、kana、savedAt、migratedFrom
+//   meta   — key=欄位名，value=值：target、streak、lastDay、log、kana、intro、savedAt、migratedFrom
 // 升級資料表時調高 DB_VERSION 並在 onupgradeneeded 依 oldVersion 逐步遷移，不可刪資料。
 import type { Card } from '../lib/fsrs';
 

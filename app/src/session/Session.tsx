@@ -7,6 +7,7 @@ import { currentUnit, nextNew } from '../store/progress';
 import { ui, type Session as Sess } from '../store/ui';
 import { CloseIcon, SayButton, ReadingChips } from '../components/common';
 import { autoplayOn, speak } from '../lib/speech';
+import { IntroSessionView } from './IntroSession';
 import { advance, check, nextLearn, pickGrammar, pickTest, quit, startKana, startLesson, testNext } from './actions';
 
 const Top = ({ pct, label, color }: { pct: number; label: string; color?: string }) => (
@@ -81,7 +82,7 @@ function Quiz({ it, kind }: { it: QuizItem; kind: Sess['kind'] }) {
   </>;
 }
 
-function Finish({ s }: { s: Exclude<Sess, { kind: 'test' }> }) {
+function Finish({ s }: { s: Exclude<Sess, { kind: 'test' | 'intro' }> }) {
   if (s.kind === 'kana') return <>
     <div className="card" style={{ textAlign: 'center' }}><div className="stamp" style={{ margin: '0 auto' }}>{s.score}/10</div><h2 style={{ marginTop: 12 }}>假名練習完成</h2><p className="sub">答對 8 題以上，表示可以開始 N5 第 1 單元。</p></div>
     <button className="primary" data-act="kanaagain" onClick={startKana}>再練一次</button><button className="ghost" data-act="quit" onClick={quit}>回首頁</button>
@@ -97,6 +98,7 @@ function Finish({ s }: { s: Exclude<Sess, { kind: 'test' }> }) {
 
 export function SessionView({ s }: { s: Sess }) {
   const a = ui.answered;
+  if (s.kind === 'intro') return <IntroSessionView key={s.stage} s={s} />;
   if (s.kind === 'test') {
     const q = s.queue[s.i];
     return <>

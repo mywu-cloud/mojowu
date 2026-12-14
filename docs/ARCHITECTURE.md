@@ -36,7 +36,8 @@
   streak: 0,         // 連續天數
   lastDay: 'YYYY-MM-DD',
   log: { 'YYYY-MM-DD': 次數 },
-  kana: 0            // 1 = 假名練習曾答對 ≥ 8/10
+  kana: 0,           // 1 = 假名練習曾答對 ≥ 8/10
+  intro: 0           // 入門過關位元，第 n 段＝1 << (n-1)（app/ v0.10 起；MVP 不認得，回退 MVP 後再存檔會遺失這個欄位）
 }
 ```
 
@@ -44,12 +45,12 @@
 
 ### 路由
 
-hash 路由：`#home #path #review #jlpt #me #kana`。學習回合（`session`）不進 hash，進行中隱藏底部導覽。
+hash 路由：`#home #path #review #jlpt #me #kana`（app/ 另有 `#about`、`#intro/1`～`#intro/6`）。學習回合（`session`）不進 hash，進行中隱藏底部導覽。
 
 ### 學習回合 `session`
 
 ```js
-{ kind: 'lesson'|'review'|'kana'|'test', queue: [...items], first: {id: bool}, done, total,
+{ kind: 'lesson'|'review'|'kana'|'test'|'intro',   // intro：app/ v0.10，入門過關測驗（session/IntroSession.tsx） queue: [...items], first: {id: bool}, done, total,
   learn?, li?   // lesson：先逐張看 learn[]，再進 queue 測驗
   i?, res?      // test：題目索引與結果
   score? }      // kana

@@ -46,3 +46,21 @@ export function answersFor(it: Item): string[] {
 export const isRight = (it: Item, typed: string) => { const t = norm(typed); return !!t && answersFor(it).some(a => norm(a) === t); };
 export const isNear = (it: Item, typed: string) => { const t = loose(norm(typed)); return !!t && answersFor(it).some(a => loose(norm(a)) === t); };
 export const isKanaRight = (r: string, typed: string) => [r, ...(ALT[r] || [])].includes(typed.trim().toLowerCase());
+
+// 平假名／片假名 → 一種可打的羅馬字（R2K 的反查，取第一個寫法：shi、chi、tsu…）。打不出來（ん＋母音等）回傳 null。
+const K2R: Record<string, string> = {};
+for (const [r, k] of Object.entries(R2K)) if (/^[a-z]+$/.test(r) && !(k in K2R)) K2R[k] = r;
+export function toRomaji(s: string): string | null {
+  const h = kataToHira(s); let out = '', dbl = false;
+  for (let i = 0; i < h.length;) {
+    const c = h[i];
+    if (c === 'っ') { dbl = true; i++; continue; }
+    if (c === 'ー') { out += '-'; i++; continue; }
+    if (c === 'ん') { if (/[あいうえおやゆよ]/.test(h[i + 1] || '')) return null; out += 'n'; i++; continue; }
+    const two = h.substr(i, 2), r = K2R[two] && two.length === 2 ? K2R[two] : K2R[c];
+    if (!r) return null;
+    if (dbl) { if (!/^[bcdfghjkmpqrstvwxz]/.test(r)) return null; out += r[0]; dbl = false; }
+    out += r; i += K2R[two] && two.length === 2 ? 2 : 1;
+  }
+  return dbl ? null : out;
+}

@@ -1,7 +1,7 @@
 // C3：雲端同步（用戶端）。伺服器端見 functions/_lib/sync.ts。
 // 何時同步：開 App（已登入）、登入成功、每回合結束（延遲 1.5 秒合併）、恢復連線、回到 App 且距上次超過 1 分鐘、按「立即同步」。
 // 上傳：自上次同步後有變動的卡片（以快照比對）、尚未上傳的作答紀錄、設定與每日次數。
-// 合併：同一張卡以 last 較新者為準，相同時取 due 較早者；每日次數取較大值；連續天數取 lastDay 較晚者；kana 取較大值；目標記憶率取 targetAt 較新者。
+// 合併：同一張卡以 last 較新者為準，相同時取 due 較早者；每日次數取較大值；連續天數取 lastDay 較晚者；kana 取較大值；intro（入門過關位元）取聯集；目標記憶率取 targetAt 較新者。
 import type { Card } from './fsrs';
 import { S, save } from '../store/state';
 import { bump } from '../store/ui';
@@ -10,7 +10,7 @@ import { account, api } from './account';
 const SYNC_KEY = 'mojowu-sync', PENDING_KEY = 'mojowu-pending', SNAP_KEY = 'mojowu-sync-snap', TARGET_AT_KEY = 'mojowu-target-at';
 export interface PendingReview { id: string; item: string; at: number; rating: 1 | 3; source: 'lesson' | 'review' | 'mock' }
 interface SyncState { since: number; at: number; email: string }
-export interface SyncMeta { streak: number; lastDay: string; kana: number; log: Record<string, number>; target: number; targetAt: number }
+export interface SyncMeta { streak: number; lastDay: string; kana: number; intro?: number; log: Record<string, number>; target: number; targetAt: number }
 export interface SyncResponse { serverTime: number; cards: Record<string, Card>; meta: SyncMeta }
 
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) as T : d; } catch { return d; } };
@@ -41,6 +41,7 @@ export function mergeResponse(res: SyncResponse, localTargetAt: number): number 
   for (const [d, v] of Object.entries(m.log)) if ((S.log[d] || 0) < v) S.log[d] = v;
   if (m.lastDay > S.lastDay || (m.lastDay === S.lastDay && m.streak > S.streak)) { S.streak = m.streak; S.lastDay = m.lastDay; }
   S.kana = Math.max(S.kana, m.kana);
+  S.intro = (S.intro || 0) | (m.intro || 0);   // 舊版伺服器沒有 intro
   if (m.targetAt > localTargetAt) { S.target = m.target; write(TARGET_AT_KEY, m.targetAt); }
   return n;
 }
@@ -73,7 +74,7 @@ async function once() {
   try {
     const res = await api<SyncResponse>('/sync', { method: 'POST', body: JSON.stringify({
       since: st.since, cards, reviews: pending,
-      meta: { streak: S.streak, lastDay: S.lastDay, kana: S.kana, log: S.log, target: S.target, targetAt: tAt },
+      meta: { streak: S.streak, lastDay: S.lastDay, kana: S.kana, intro: S.intro || 0, log: S.log, target: S.target, targetAt: tAt },
     }) });
     mergeResponse(res, tAt);
     save();

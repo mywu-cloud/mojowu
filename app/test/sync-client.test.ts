@@ -43,6 +43,14 @@ describe('mergeResponse', () => {
     mergeResponse(empty({ meta: { streak: 0, lastDay: '', kana: 0, log: {}, target: 0.95, targetAt: 100 } }) as never, 200);
     expect(st.S.target).toBe(0.85);
   });
+  it('intro 取聯集；舊版伺服器沒回 intro 時保留本機', async () => {
+    const { mergeResponse, st } = await load();
+    st.S.intro = 0b000101;
+    mergeResponse(empty({ meta: { streak: 0, lastDay: '', kana: 0, intro: 0b100010, log: {}, target: 0.9, targetAt: 0 } }) as never, 0);
+    expect(st.S.intro).toBe(0b100111);
+    mergeResponse(empty() as never, 0);
+    expect(st.S.intro).toBe(0b100111);
+  });
 });
 
 describe('runSync', () => {

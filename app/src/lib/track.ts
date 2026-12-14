@@ -3,7 +3,7 @@
 import { today } from './date';
 import { APP_VERSION } from '../version';
 
-export type EventName = 'app_open' | 'lesson_done' | 'review_done' | 'test_done' | 'kana_done';
+export type EventName = 'app_open' | 'lesson_done' | 'review_done' | 'test_done' | 'kana_done' | 'intro_done';
 const ANON_KEY = 'mojowu-anon', OFF_KEY = 'mojowu-analytics', OPEN_KEY = 'mojowu-last-open';
 
 const ls = {

@@ -27,3 +27,4 @@
 | 17 | 2026-11-25 | API 放在同一個 Pages 專案的 Pages Functions（`functions/`，Hono），不另開 Worker | 同源免 CORS、沿用已綁定的 D1、一次部署；Pages Functions 底層就是 Workers，日後要拆出也容易 | 獨立 Workers 專案＋自訂網域 |
 | 16 | 2026-11-25 | IndexedDB 為主、localStorage `mojowu-v1` 保留為同步鏡像，啟動時取 savedAt 較新者 | IndexedDB 非同步寫入，App 被關掉時最後一題可能沒寫完，鏡像可救回；B5 後若需回退 MVP，進度仍可用 | 遷移後刪除 localStorage；只用 IndexedDB |
 | 23 | 2026-12-14 | 入門拆成 6 小段（i1 平假名～i6 N5 預備），全部開放不鎖；進度以位元遮罩 `S.intro` 存、同步用 OR 合併；入門題不做 FSRS 卡片 | 五十音直接跳 N5 落差最大、最容易流失；台灣學習者清濁音／長短音／促音特別難（i4）；不鎖與「自由選級」一致；位元 OR 合併不會倒退、不用調 IndexedDB 版本 | 把入門題做成 FSRS 卡片；過了 i6 才開 N5；拆成新的課程等級檔 |
+| 24 | 2026-12-14 | 同步的 intro 讀寫容許 D1 欄位不存在（略過、回傳用戶端值），不要求先執行 0003 再部署 | push main 就自動部署，D1 遷移是手動的，兩者難保同時；容錯讓任何順序都不會讓同步失敗 | 規格原訂「先執行 0003 再 push」 |

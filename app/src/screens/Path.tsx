@@ -1,7 +1,7 @@
 import { C } from '../content/load';
-import { S } from '../store/state';
 import { count, currentUnit, unitHeavy, unitItems, unitOpen } from '../store/progress';
-import { go, startLesson } from '../session/actions';
+import { IntroList } from '../components/IntroList';
+import { startLesson } from '../session/actions';
 import { LevelTabs } from '../components/LevelTabs';
 import { label } from '../content/levels';
 
@@ -11,7 +11,12 @@ export function Path() {
     <h1>學習路徑</h1>
     <LevelTabs />
     <p className="sub" style={{ margin: 0 }}>{label(C.level)} 共 {C.UNITS.length} 個單元。漢字答對後才解鎖含該字的單字；學完一單元開下一單元。已有程度的話，可以直接選較高的級數開始。</p>
-    {C.level === 'n5' && <button className="unit" data-go="kana" onClick={() => go('kana')}><span className={`dot ${S.kana >= 1 ? 'done' : 'now'}`}>あ</span><span style={{ flex: 1 }}><b>入門・五十音</b><br /><span className="sub">平假名、片假名辨識練習</span></span></button>}
+    {C.level === 'n5' && <>
+      <h2 style={{ marginTop: 6 }}>入門</h2>
+      <p className="sub" style={{ margin: 0 }}>五十音到 N5 之間的 6 小段，全部開放。會的段落可以直接做過關測驗。</p>
+      <IntroList />
+      <h2 style={{ marginTop: 6 }}>N5 單元</h2>
+    </>}
     {C.UNITS.map(u => {
       const items = unitItems(u.n), got = count(items), open = unitOpen(u.n), done = got === items.length;
       const k = items.filter(i => i.type === 'k').length, v = items.filter(i => i.type === 'v').length, g = items.filter(i => i.type === 'g').length;

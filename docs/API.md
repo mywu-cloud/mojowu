@@ -21,8 +21,8 @@
 **Session**：登入後發給隨機 token，伺服器只存 SHA-256；有效 90 天，每天第一次使用時展延。前端存在 localStorage `mojowu-session`（`app/src/lib/account.ts`）。
 
 **同步**（`POST /api/sync`，需登入）
-- 請求：`{ since, cards: {<itemId>: {s,d,due,reps,lapses,last,ok}}, reviews: [{id,item,at,rating,source}], meta: {streak,lastDay,kana,log,target,targetAt} }`。cards 只送自上次同步後有變動的；reviews 是尚未上傳的作答（用戶端 localStorage `mojowu-pending`）。
-- 合併：卡片以 `last_review_at` 較新者為準，相同時取 `due_at` 較早者；reviews 以 id 去重；`daily_stats.reviews` 取較大值；streak 取 `last_day` 較晚者（同日取大）；kana 取大；目標記憶率取 `target_at` 較新者。全部可重送（冪等）。
+- 請求：`{ since, cards: {<itemId>: {s,d,due,reps,lapses,last,ok}}, reviews: [{id,item,at,rating,source}], meta: {streak,lastDay,kana,intro?,log,target,targetAt} }`。cards 只送自上次同步後有變動的；reviews 是尚未上傳的作答（用戶端 localStorage `mojowu-pending`）。
+- 合併：卡片以 `last_review_at` 較新者為準，相同時取 `due_at` 較早者；reviews 以 id 去重；`daily_stats.reviews` 取較大值；streak 取 `last_day` 較晚者（同日取大）；kana 取大；intro（入門過關位元 0～63，`migrations/0003_intro.sql`）取聯集，欄位不存在時略過並回傳用戶端的值；目標記憶率取 `target_at` 較新者。全部可重送（冪等）。
 - 回應：`{ serverTime, cards: <updated_at > since 的卡片>, meta }`；用戶端存 `serverTime` 當下次的 since（localStorage `mojowu-sync`），並以快照 `mojowu-sync-snap` 判斷哪些卡有變動。
 - 用戶端：`app/src/lib/sync.ts`。時機：開 App、登入成功、每回合結束（1.5 秒去彈跳）、恢復連線、回到 App 且距上次 > 1 分鐘、「立即同步」。換帳號時 since 歸零、全部重傳。
 

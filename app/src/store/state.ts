@@ -15,10 +15,11 @@ export interface State {
   lastDay: string;               // YYYY-MM-DD
   log: Record<string, number>;   // 每日作答次數
   kana: number;                  // 1 = 假名練習曾答對 ≥ 8/10
+  intro: number;                 // 入門過關位元：第 n 段＝1 << (n-1)；0-1～0-5、N5 預備（content/intro.ts）。v0.10 新增，舊資料視為 0
 }
 export const KEY = 'mojowu-v1', SAVED_AT_KEY = 'mojowu-v1-savedAt';
-export const defaultState = (): State => ({ cards: {}, target: 0.9, streak: 0, lastDay: '', log: {}, kana: 0 });
-const META_KEYS = ['target', 'streak', 'lastDay', 'log', 'kana'] as const;
+export const defaultState = (): State => ({ cards: {}, target: 0.9, streak: 0, lastDay: '', log: {}, kana: 0, intro: 0 });
+const META_KEYS = ['target', 'streak', 'lastDay', 'log', 'kana', 'intro'] as const;
 
 function readLocal(): { state: State | null; savedAt: number } {
   try {
