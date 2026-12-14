@@ -20,7 +20,7 @@
 - 帳號：Email 魔法連結登入（C2，Resend 寄信，Pages 機密 `RESEND_API_KEY`）。雲端同步（C3）：`POST /api/sync`＋`app/src/lib/sync.ts`，登入後自動同步（規則見 `docs/API.md`）。
 - `functions/`：Cloudflare Pages Functions（Hono；`/api/event` 匿名事件、`/api/health`、`/api/me`、`/api/auth/*`，見 `docs/API.md`），部署時 Pages 自動編譯；依賴在根目錄 `package.json`。D1 資料庫 `mojowu` 綁定為 `DB`，資料表在 `migrations/*.sql`（D1 主控台手動執行）。
 - 進度：A、B 組全部完成；C1、C2（Email）、C3、C4（刪除帳號，`DELETE /api/me`）完成。隱私權政策：`app/public/privacy.html`（https://mojowu.app/privacy.html，上架時填這個網址；刪除步驟在 `#delete`）。下一步：上架準備（Google Play 先，見 ROADMAP）；Google／Apple 登入待上架前再做。
-- **入門細分（v0.10.0，2026-12-14 完成；規格與實作差異 `docs/INTRO.md`）**：五十音與 N5 之間 6 小段 i1～i6，全部開放不鎖。內容 `app/src/content/intro.ts`、學習頁 `#intro/1～6`、入門頁 `#kana`、回合 `session/IntroSession.tsx`；進度 `S.intro` 位元。**D1 待執行 `migrations/0003_intro.sql`**（未執行時同步照常，只是過關紀錄不跨裝置）。
+- **入門細分（v0.10.0，2026-12-14 完成；規格與實作差異 `docs/INTRO.md`）**：五十音與 N5 之間 6 小段 i1～i6，全部開放不鎖。內容 `app/src/content/intro.ts`、學習頁 `#intro/1～6`、入門頁 `#kana`、回合 `session/IntroSession.tsx`；進度 `S.intro` 位元。D1 已執行 `migrations/0003_intro.sql`（2026-12-14），過關紀錄會跨裝置同步。
 
 ## 文件地圖
 

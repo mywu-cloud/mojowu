@@ -65,7 +65,7 @@
 - [x] G4 同步：`SyncMeta.intro`（選填、OR 合併）、伺服器驗證與寫入、`migrations/0003_intro.sql`——伺服器容許欄位不存在，0003 可在 push 後再執行（執行前過關紀錄不跨裝置）
 - [x] G5 統計事件 `intro_done`（用戶端＋`functions/api/event.ts`＋`docs/ANALYTICS.md`）
 - [x] G6 e2e 加入門流程；版本 0.10.0、`app/public/sw.js` VERSION；更新 CLAUDE.md 狀態與 DECISIONS
-- [ ] G7 MY 在 D1 主控台執行 `migrations/0003_intro.sql`
+- [x] G7 D1 主控台執行 `migrations/0003_intro.sql`（2026-12-14）
 - [ ] G8 入門內容（例字、生存用語、釋義）請日語教師校對（併 D1）；i4 改預錄音檔並加高低重音題（併 D2）
 
 ### F. 上架
